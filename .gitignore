@@ -50,3 +50,16 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# Compiled Object files
+*.o
+*.obj
+
+# Executables
+*.exe
+*.out
+course_mgr
+
+# IDE / Editor folders
+.vscode/
+.idea/
