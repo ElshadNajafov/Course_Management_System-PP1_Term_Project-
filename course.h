@@ -35,4 +35,21 @@ typedef struct {
     CourseType type;
 } Course;
 
+// Checks if a course with course code already exists
+int findCourseIndexByCode(const Course *courses, int count, const char *code);
+
+// Ensures the dynamic array has room for at least one more course. Doubles capacity via realloc if needed
+int ensureCourseCapacity(Course **courses, int *capacity, int count);
+
+int createCourse(Course **courses, int *count, int *capacity);
+
+// Gives the number of courses currently stored
+void showCourseCount(int count);
+
+// Prints a single course's details
+void printCourse(const Course *c);
+
+// Prints all stored courses
+void displayAllCourses(const Course *courses, int count);
+
 #endif
