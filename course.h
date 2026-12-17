@@ -52,4 +52,7 @@ void printCourse(const Course *c);
 // Prints all stored courses
 void displayAllCourses(const Course *courses, int count);
 
+// Interactive search menu with all course attributes
+void searchCoursesSingleAttribute(const Course *courses, int count);
+
 #endif
