@@ -55,4 +55,7 @@ void displayAllCourses(const Course *courses, int count);
 // Interactive search menu with all course attributes
 void searchCoursesSingleAttribute(const Course *courses, int count);
 
+// Interactive filter menu supporting course attributes and instructor attributes
+void filterCoursesMultiAttribute(const Course *courses, int count);
+
 #endif

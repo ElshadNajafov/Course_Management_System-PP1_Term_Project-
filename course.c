@@ -252,3 +252,191 @@ void searchCoursesSingleAttribute(const Course *courses, int count) {
         printf("Total matching courses found: %d\n", matches);
     }
 }
+
+// Holds active filter criteria. 1 means that filter is enabled
+typedef struct {
+    int useCode;
+    char code[CODE_LEN];
+
+    int useTitle;
+    char title[TITLE_LEN];
+
+    int useMinCredits;
+    int minCredits;
+
+    int useMinEnrolled;
+    int minEnrolled;
+
+    int useFirstName;
+    char firstName[NAME_LEN];
+
+    int useLastName;
+    char lastName[NAME_LEN];
+
+    int useEmail;
+    char email[EMAIL_LEN];
+
+    int useSemester;
+    Semester semester;
+
+    int useType;
+    CourseType type;
+} CourseFilter;
+
+// Resets all filter criteria to inactive
+static void resetFilter(CourseFilter *filter) {
+    filter->useCode = 0;
+    filter->code[0] = '\0';
+
+    filter->useTitle = 0;
+    filter->title[0] = '\0';
+
+    filter->useMinCredits = 0;
+    filter->minCredits = 0;
+
+    filter->useMinEnrolled = 0;
+    filter->minEnrolled = 0;
+
+    filter->useFirstName = 0;
+    filter->firstName[0] = '\0';
+
+    filter->useLastName = 0;
+    filter->lastName[0] = '\0';
+
+    filter->useEmail = 0;
+    filter->email[0] = '\0';
+
+    filter->useSemester = 0;
+    filter->semester = SEMESTER_FALL;
+
+    filter->useType = 0;
+    filter->type = TYPE_CORE;
+}
+
+// Returns 1 if `c` satisfies every active filter in `filter`, or 0 otherwise
+static int courseMatchesFilter(const Course *c, const CourseFilter *filter) {
+    if (filter->useCode && !containsCaseInsensitive(c->courseCode, filter->code)) {
+        return 0;
+    }
+    if (filter->useTitle && !containsCaseInsensitive(c->title, filter->title)) {
+        return 0;
+    }
+    if (filter->useMinCredits && c->credits < filter->minCredits) {
+        return 0;
+    }
+    if (filter->useMinEnrolled && c->enrolledStudents < filter->minEnrolled) {
+        return 0;
+    }
+    if (filter->useFirstName && !containsCaseInsensitive(c->instructor.firstName, filter->firstName)) {
+        return 0;
+    }
+    if (filter->useLastName && !containsCaseInsensitive(c->instructor.lastName, filter->lastName)) {
+        return 0;
+    }
+    if (filter->useEmail && !containsCaseInsensitive(c->instructor.email, filter->email)) {
+        return 0;
+    }
+    if (filter->useSemester && c->semester != filter->semester) {
+        return 0;
+    }
+    if (filter->useType && c->type != filter->type) {
+        return 0;
+    }
+    return 1;
+}
+
+// Counts the number of filter criteria that are currently enabled
+static int countActiveFilters(const CourseFilter *filter) {
+    int active = 0;
+    if (filter->useCode) active++;
+    if (filter->useTitle) active++;
+    if (filter->useMinCredits) active++;
+    if (filter->useMinEnrolled) active++;
+    if (filter->useFirstName) active++;
+    if (filter->useLastName) active++;
+    if (filter->useEmail) active++;
+    if (filter->useSemester) active++;
+    if (filter->useType) active++;
+    return active;
+}
+
+void filterCoursesMultiAttribute(const Course *courses, int count) {
+    if (courses == NULL || count == 0) {
+        printf("No courses available to filter.\n");
+        return;
+    }
+
+    CourseFilter filter;
+    resetFilter(&filter);
+
+    while (1) {
+        printf("\n=== Multi-Attribute Filter Builder (Active filters: %d) ===\n",
+               countActiveFilters(&filter));
+        printf("  1. %s Course Code\n", filter.useCode ? "[ON] " : "[OFF]");
+        printf("  2. %s Course Title\n", filter.useTitle ? "[ON] " : "[OFF]");
+        printf("  3. %s Minimum Credits\n", filter.useMinCredits ? "[ON] " : "[OFF]");
+        printf("  4. %s Minimum Enrolled Students\n", filter.useMinEnrolled ? "[ON] " : "[OFF]");
+        printf("  5. %s Instructor First Name\n", filter.useFirstName ? "[ON] " : "[OFF]");
+        printf("  6. %s Instructor Last Name\n", filter.useLastName ? "[ON] " : "[OFF]");
+        printf("  7. %s Instructor Email\n", filter.useEmail ? "[ON] " : "[OFF]");
+        printf("  8. %s Semester\n", filter.useSemester ? "[ON] " : "[OFF]");
+        printf("  9. %s Course Type\n", filter.useType ? "[ON] " : "[OFF]");
+        printf(" 10. Reset All Filters\n");
+        printf(" 11. Run Filter Now\n");
+        printf("  0. Cancel\n");
+
+        int choice = getIntInRange("Select option (0-11): ", 0, 11);
+
+        if (choice == 0) {
+            printf("Filter cancelled.\n");
+            return;
+        } else if (choice == 1) {
+            getNonEmptyString("Filter course code containing: ", filter.code, CODE_LEN);
+            filter.useCode = 1;
+        } else if (choice == 2) {
+            getNonEmptyString("Filter title containing: ", filter.title, TITLE_LEN);
+            filter.useTitle = 1;
+        } else if (choice == 3) {
+            filter.minCredits = getIntInRange("Minimum credits (1-10): ", 1, 10);
+            filter.useMinCredits = 1;
+        } else if (choice == 4) {
+            filter.minEnrolled = getIntInRange("Minimum enrolled students (0-1000): ", 0, 1000);
+            filter.useMinEnrolled = 1;
+        } else if (choice == 5) {
+            getNonEmptyString("Filter instructor first name containing: ", filter.firstName, NAME_LEN);
+            filter.useFirstName = 1;
+        } else if (choice == 6) {
+            getNonEmptyString("Filter instructor last name containing: ", filter.lastName, NAME_LEN);
+            filter.useLastName = 1;
+        } else if (choice == 7) {
+            getNonEmptyString("Filter instructor email containing: ", filter.email, EMAIL_LEN);
+            filter.useEmail = 1;
+        } else if (choice == 8) {
+            printf("Select Semester:\n  1. Fall\n  2. Spring\n  3. Summer\n");
+            filter.semester = (Semester)getIntInRange("Choice (1-3): ", 1, 3);
+            filter.useSemester = 1;
+        } else if (choice == 9) {
+            printf("Select Course Type:\n  1. Core\n  2. Elective\n  3. Lab\n");
+            filter.type = (CourseType)getIntInRange("Choice (1-3): ", 1, 3);
+            filter.useType = 1;
+        } else if (choice == 10) {
+            resetFilter(&filter);
+            printf("All filters cleared.\n");
+        } else if (choice == 11) {
+            int matches = 0;
+            printf("\n--- Filtered Results ---\n");
+            for (int i = 0; i < count; i++) {
+                if (courseMatchesFilter(&courses[i], &filter)) {
+                    printCourse(&courses[i]);
+                    matches++;
+                }
+            }
+            if (matches == 0) {
+                printf("No courses matched your filter criteria.\n");
+            } else {
+                printf("Total matching courses: %d\n", matches);
+            }
+            return;
+        }
+    }
+}
